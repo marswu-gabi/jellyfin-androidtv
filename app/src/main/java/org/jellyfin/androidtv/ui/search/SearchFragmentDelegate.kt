@@ -6,17 +6,17 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.HeaderItem
 import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.OnItemViewClickedListener
 import androidx.leanback.widget.OnItemViewSelectedListener
 import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.Row
-import org.jellyfin.androidtv.constant.QueryType
 import org.jellyfin.androidtv.data.service.BackgroundService
+import org.jellyfin.androidtv.ui.itemhandling.BaseItemDtoBaseRowItem
 import org.jellyfin.androidtv.ui.itemhandling.BaseRowItem
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
-import org.jellyfin.androidtv.ui.itemhandling.ItemRowAdapter
 import org.jellyfin.androidtv.ui.presentation.CustomListRowPresenter
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
 import org.jellyfin.sdk.model.api.BaseItemKind
@@ -44,38 +44,28 @@ class SearchFragmentDelegate(
 			if (item.type == BaseItemKind.BOX_SET) 0 else 1
 		}
 
-		// 3. 單一純文字垂直清單：無圖片、一畫面可顯示多筆結果
-		val adapters = mutableListOf<ItemRowAdapter>()
+		// 3. 單一純文字垂直清單：改用 ArrayObjectAdapter 徹底鎖定純文字樣式，不被覆寫為圖片卡片
 		sortedItems.forEachIndexed { index, baseItem ->
 			val header = if (index == 0) {
-				HeaderItem("搜尋結果")
+				HeaderItem("搜尋結果 (${sortedItems.size})")
 			} else {
 				null
 			}
-			val adapter = ItemRowAdapter(
-				context,
-				listOf(baseItem),
-				textOnlyPresenter,
-				rowsAdapter,
-				QueryType.Search
-			).apply {
-				setRow(ListRow(header, this))
+			val rowAdapter = ArrayObjectAdapter(textOnlyPresenter).apply {
+				add(BaseItemDtoBaseRowItem(baseItem))
 			}
-			adapters.add(adapter)
+			rowsAdapter.add(ListRow(header, rowAdapter))
 		}
-
-		for (adapter in adapters) adapter.Retrieve()
 	}
 
-	val onItemViewClickedListener = OnItemViewClickedListener { _, item, _, row ->
-		if (item !is BaseRowItem) return@OnItemViewClickedListener
-		row as ListRow
-		val adapter = row.adapter as ItemRowAdapter
-		itemLauncher.launch(item as BaseRowItem?, adapter, context)
+	val onItemViewClickedListener = OnItemViewClickedListener { _, item, _, _ ->
+		val rowItem = item as? BaseRowItem ?: return@OnItemViewClickedListener
+		val dummyAdapter = MutableObjectAdapter<Any>().apply { add(rowItem) }
+		itemLauncher.launch(rowItem, dummyAdapter, context)
 	}
 
 	val onItemViewSelectedListener = OnItemViewSelectedListener { _, item, _, _ ->
-		val baseItem = item?.let { (item as BaseRowItem).baseItem }
+		val baseItem = (item as? BaseRowItem)?.baseItem
 		if (baseItem != null) {
 			backgroundService.setBackground(baseItem)
 		} else {
