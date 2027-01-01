@@ -47,6 +47,15 @@ android {
 				keyPassword = signingKeyPassword
 			}
 		}
+
+				// 新增：固定簽章，讓每次編譯的 APK 都能在電視上直接覆蓋更新
+		create("customDebug") {
+			storeFile = file("my-tv-key.p12")
+			storePassword = "123456"
+			keyAlias = "mytv"
+			keyPassword = "123456"
+		}
+
 	}
 
 	dependenciesInfo {
@@ -87,6 +96,9 @@ android {
 			resValue("string", "app_name", "Jellyfin Gabi版")
 
 			buildConfigField("boolean", "DEVELOPMENT", (defaultConfig.versionCode!! < 100).toString())
+
+			signingConfig = signingConfigs.getByName("customDebug")
+
 		}
 	}
 
