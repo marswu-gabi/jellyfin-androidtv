@@ -1,15 +1,17 @@
 name: App / Build
 
-on:
+oon:
   push:
     branches:
       - master
       - release-*
+      - feat-burn-subtitles
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
-
+  
 jobs:
   build:
     name: Build
