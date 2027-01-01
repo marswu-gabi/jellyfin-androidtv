@@ -322,6 +322,12 @@ class UserPreferences(context: Context) : SharedPreferenceStore(
 		 * Integrate with androidx.tvprovider for the Android TV home screen.
 		 */
 		var tvProviderEnabled = booleanPreference("tv_provider_enabled", true)
+
+		/**
+		 * Integrate with  force Burn Subtitle for  Subtitle display .
+		 */
+		var forceBurnSubtitles = booleanPreference("pref_force_burn_subtitles", true)
+
 	}
 
 	init {
