@@ -18,9 +18,11 @@ android {
 
 		// Release version
 		applicationId = namespace
-		versionName = project.getVersionName()
+		// versionName = project.getVersionName()
 		// versionCode = getVersionCode(versionName!!)
-		versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
+		versionName = "1.0.13-custom"
+		versionCode = 1013
+	
 
 	}
 
