@@ -122,6 +122,7 @@ fun createDeviceProfile(
 		downMixAudio = userPreferences[UserPreferences.audioBehaviour] == AudioBehavior.DOWNMIX_TO_STEREO,
 		assDirectPlay = userPreferences[UserPreferences.assDirectPlay],
 		pgsDirectPlay = userPreferences[UserPreferences.pgsDirectPlay],
+		forceBurnSubtitles = userPreferences[UserPreferences.forceBurnSubtitles],
 		userAVCLevel = userPreferences[UserPreferences.userAVCLevel].level,
 		userHEVCLevel = userPreferences[UserPreferences.userHEVCLevel].level,
 		forceEnabledHdr = userPreferences.getHdrRangeTypesFor(HdrOverrideMode.ENABLE),
@@ -139,6 +140,7 @@ fun createDeviceProfile(
 	downMixAudio: Boolean,
 	assDirectPlay: Boolean,
 	pgsDirectPlay: Boolean,
+	forceBurnSubtitles: Boolean,
 	userAVCLevel: Int?,
 	userHEVCLevel: Int?,
 	forceEnabledHdr: Set<VideoRangeType>,
@@ -575,27 +577,28 @@ fun createDeviceProfile(
 		}
 	}
 
-	/// Subtitle profiles
+		/// Subtitle profiles
 	// Jellyfin server only supports WebVTT subtitles in HLS, other text subtitles will be converted to WebVTT
 	// which we do not want so only allow delivery over HLS for WebVTT subtitles
-	subtitleProfile(Codec.Subtitle.VTT, embedded = true, hls = true, external = true)
-	subtitleProfile(Codec.Subtitle.WEBVTT, embedded = true, hls = true, external = true)
+	subtitleProfile(Codec.Subtitle.VTT, embedded = !forceBurnSubtitles, hls = !forceBurnSubtitles, external = !forceBurnSubtitles, encode = forceBurnSubtitles)
+	subtitleProfile(Codec.Subtitle.WEBVTT, embedded = !forceBurnSubtitles, hls = !forceBurnSubtitles, external = !forceBurnSubtitles, encode = forceBurnSubtitles)
 
-	subtitleProfile(Codec.Subtitle.SRT, embedded = true, external = true)
-	subtitleProfile(Codec.Subtitle.SUBRIP, embedded = true, external = true)
-	subtitleProfile(Codec.Subtitle.TTML, embedded = true, external = true)
+	subtitleProfile(Codec.Subtitle.SRT, embedded = !forceBurnSubtitles, external = !forceBurnSubtitles, encode = forceBurnSubtitles)
+	subtitleProfile(Codec.Subtitle.SUBRIP, embedded = !forceBurnSubtitles, external = !forceBurnSubtitles, encode = forceBurnSubtitles)
+	subtitleProfile(Codec.Subtitle.TTML, embedded = !forceBurnSubtitles, external = !forceBurnSubtitles, encode = forceBurnSubtitles)
 
 	// Not all subtitles can be loaded standalone by the player
-	subtitleProfile(Codec.Subtitle.DVBSUB, embedded = true, encode = true)
-	subtitleProfile(Codec.Subtitle.DVDSUB, embedded = true, encode = true)
-	subtitleProfile(Codec.Subtitle.IDX, embedded = true, encode = true)
-	subtitleProfile(Codec.Subtitle.PGS, embedded = pgsDirectPlay, encode = true)
-	subtitleProfile(Codec.Subtitle.PGSSUB, embedded = pgsDirectPlay, encode = true)
+	subtitleProfile(Codec.Subtitle.DVBSUB, embedded = !forceBurnSubtitles, encode = true)
+	subtitleProfile(Codec.Subtitle.DVDSUB, embedded = !forceBurnSubtitles, encode = true)
+	subtitleProfile(Codec.Subtitle.IDX, embedded = !forceBurnSubtitles, encode = true)
+	subtitleProfile(Codec.Subtitle.PGS, embedded = !forceBurnSubtitles && pgsDirectPlay, encode = true)
+	subtitleProfile(Codec.Subtitle.PGSSUB, embedded = !forceBurnSubtitles && pgsDirectPlay, encode = true)
 
 	// ASS/SSA is supported via libass extension
-	subtitleProfile(Codec.Subtitle.ASS, encode = true, embedded = assDirectPlay, external = assDirectPlay)
-	subtitleProfile(Codec.Subtitle.SSA, encode = true, embedded = assDirectPlay, external = assDirectPlay)
+	subtitleProfile(Codec.Subtitle.ASS, encode = true, embedded = !forceBurnSubtitles && assDirectPlay, external = !forceBurnSubtitles && assDirectPlay)
+	subtitleProfile(Codec.Subtitle.SSA, encode = true, embedded = !forceBurnSubtitles && assDirectPlay, external = !forceBurnSubtitles && assDirectPlay)
 }
+
 
 // Little helper function to more easily define subtitle profiles
 private fun DeviceProfileBuilder.subtitleProfile(
