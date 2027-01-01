@@ -20,22 +20,37 @@ class SearchFragmentDelegate(
 	private val backgroundService: BackgroundService,
 	private val itemLauncher: ItemLauncher,
 ) {
+	private companion object {
+		const val COLUMNS_PER_ROW = 4
+	}
+
 	val rowsAdapter = MutableObjectAdapter<Row>(CustomListRowPresenter())
 
 	fun showResults(searchResultGroups: Collection<SearchResultGroup>) {
 		rowsAdapter.clear()
 		val adapters = mutableListOf<ItemRowAdapter>()
 		for ((labelRes, baseItems) in searchResultGroups) {
-			val adapter = ItemRowAdapter(
-				context,
-				baseItems.toList(),
-				CardPresenter(),
-				rowsAdapter,
-				QueryType.Search
-			).apply {
-				setRow(ListRow(HeaderItem(context.getString(labelRes)), this))
+			val itemsList = baseItems.toList()
+			if (itemsList.isEmpty()) continue
+
+			val chunks = itemsList.chunked(COLUMNS_PER_ROW)
+			chunks.forEachIndexed { index, chunkItems ->
+				val header = if (index == 0) {
+					HeaderItem(context.getString(labelRes))
+				} else {
+					null
+				}
+				val adapter = ItemRowAdapter(
+					context,
+					chunkItems,
+					CardPresenter(),
+					rowsAdapter,
+					QueryType.Search
+				).apply {
+					setRow(ListRow(header, this))
+				}
+				adapters.add(adapter)
 			}
-			adapters.add(adapter)
 		}
 		for (adapter in adapters) adapter.Retrieve()
 	}
