@@ -1,6 +1,6 @@
 name: App / Build
 
-oon:
+on:
   push:
     branches:
       - master
