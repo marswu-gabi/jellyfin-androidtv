@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -135,11 +136,13 @@ class SearchFragment : Fragment() {
 			}
 
 			if (sortedItems.isNotEmpty()) {
-				Text(
+				BasicText(
 					text = "搜尋結果 (${sortedItems.size})",
-					color = Color.White,
-					fontSize = 16.sp,
-					fontWeight = FontWeight.Bold,
+					style = TextStyle(
+						color = Color.White,
+						fontSize = 16.sp,
+						fontWeight = FontWeight.Bold,
+					),
 					modifier = Modifier.padding(start = 48.dp, top = 16.dp, bottom = 8.dp)
 				)
 
@@ -198,11 +201,13 @@ private fun SearchTextListItem(
 			.clickable { onClick() }
 			.padding(horizontal = 20.dp, vertical = 12.dp)
 	) {
-		Text(
+		BasicText(
 			text = displayTitle,
-			color = Color.White,
-			fontSize = 18.sp,
-			fontWeight = if (isBoxSet) FontWeight.Bold else FontWeight.Normal,
+			style = TextStyle(
+				color = Color.White,
+				fontSize = 18.sp,
+				fontWeight = if (isBoxSet) FontWeight.Bold else FontWeight.Normal,
+			),
 			maxLines = 1,
 			overflow = TextOverflow.Ellipsis
 		)
