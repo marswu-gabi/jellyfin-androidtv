@@ -19,7 +19,9 @@ android {
 		// Release version
 		applicationId = namespace
 		versionName = project.getVersionName()
-		versionCode = getVersionCode(versionName!!)
+		// versionCode = getVersionCode(versionName!!)
+		versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
+
 	}
 
 	buildFeatures {
