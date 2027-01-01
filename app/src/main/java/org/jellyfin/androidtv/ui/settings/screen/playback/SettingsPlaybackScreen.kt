@@ -113,6 +113,17 @@ fun SettingsPlaybackScreen() {
 		}
 
 		item {
+			var forceBurnSubtitles by rememberPreference(userPreferences, UserPreferences.forceBurnSubtitles)
+			ListButton(
+				leadingContent = { Icon(painterResource(R.drawable.ic_subtitles), contentDescription = null) },
+				headingContent = { Text(stringResource(R.string.pref_force_burn_subtitles_title)) },
+				captionContent = { Text(stringResource(R.string.pref_force_burn_subtitles_summary)) },
+				trailingContent = { Text(if (forceBurnSubtitles) "ON" else "OFF") },
+				onClick = { forceBurnSubtitles = !forceBurnSubtitles }
+			)
+		}
+
+		item {
 			ListButton(
 				leadingContent = { Icon(painterResource(R.drawable.ic_clapperboard), contentDescription = null) },
 				headingContent = { Text(stringResource(R.string.pref_playback_media_segments)) },
