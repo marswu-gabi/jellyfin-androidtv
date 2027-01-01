@@ -166,11 +166,6 @@ private fun MainToolbar(
 				}
 
 				ToolbarClock()
-
-				Text(
-					text = "v13",
-					fontWeight = FontWeight.Bold,
-				)
 			}
 		}
 	)
