@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.HeaderItem
 import androidx.leanback.widget.ListRow
+import androidx.leanback.widget.ListRowPresenter
 import androidx.leanback.widget.OnItemViewClickedListener
 import androidx.leanback.widget.OnItemViewSelectedListener
 import androidx.leanback.widget.Presenter
@@ -17,7 +18,6 @@ import org.jellyfin.androidtv.data.service.BackgroundService
 import org.jellyfin.androidtv.ui.itemhandling.BaseItemDtoBaseRowItem
 import org.jellyfin.androidtv.ui.itemhandling.BaseRowItem
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
-import org.jellyfin.androidtv.ui.presentation.CustomListRowPresenter
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
 import org.jellyfin.sdk.model.api.BaseItemKind
 
@@ -26,7 +26,7 @@ class SearchFragmentDelegate(
 	private val backgroundService: BackgroundService,
 	private val itemLauncher: ItemLauncher,
 ) {
-	val rowsAdapter = MutableObjectAdapter<Row>(CustomListRowPresenter())
+	val rowsAdapter = MutableObjectAdapter<Row>(ListRowPresenter())
 	private val textOnlyPresenter = TextOnlySearchPresenter()
 
 	fun showResults(searchResultGroups: Collection<SearchResultGroup>) {
@@ -44,7 +44,7 @@ class SearchFragmentDelegate(
 			if (item.type == BaseItemKind.BOX_SET) 0 else 1
 		}
 
-		// 3. 單一純文字垂直清單：改用 ArrayObjectAdapter 徹底鎖定純文字樣式，不被覆寫為圖片卡片
+		// 3. 單一純文字垂直清單：無圖片、每一列 1 筆
 		sortedItems.forEachIndexed { index, baseItem ->
 			val header = if (index == 0) {
 				HeaderItem("搜尋結果 (${sortedItems.size})")
