@@ -575,4 +575,7 @@
     <string name="preference_enable_pgs">直接播放 PGS 字幕</string>
     <string name="still_watching_label">你還在觀看嗎？</string>
     <string name="pref_subtitles_position">從底部偏移</string>
+    <string name="pref_force_burn_subtitles_title">強制伺服器燒錄字幕</string>
+    <string name="pref_force_burn_subtitles_summary">由伺服器即時渲染 ASS/SSA/SRT 字幕並燒錄進畫面（解決特效與中文字幕顯示問題）</string>
+
 </resources>
