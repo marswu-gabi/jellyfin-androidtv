@@ -5,6 +5,7 @@ import androidx.leanback.widget.HeaderItem
 import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.Row
 import org.jellyfin.androidtv.R
+import org.jellyfin.androidtv.constant.QueryType
 import org.jellyfin.androidtv.ui.itemhandling.ItemRowAdapter
 import org.jellyfin.androidtv.ui.presentation.CardPresenter
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
@@ -25,7 +26,7 @@ class HomeFragmentViewsRow(
 		val chunks = views.chunked(COLUMNS_PER_ROW)
 
 		chunks.forEachIndexed { index, chunkItems ->
-			val rowAdapter = ItemRowAdapter(context, chunkItems, presenter, rowsAdapter)
+			val rowAdapter = ItemRowAdapter(context, chunkItems, presenter, rowsAdapter, QueryType.StaticItems)
 			val header = if (index == 0) {
 				HeaderItem(context.getString(R.string.lbl_my_media))
 			} else {
